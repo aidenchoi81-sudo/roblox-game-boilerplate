@@ -35,7 +35,7 @@ local function sign(parent: Instance, text: string, at: CFrame)
 		local label = Instance.new("TextLabel")
 		label.Size = UDim2.fromScale(1, 1)
 		label.BackgroundTransparency = 1
-		label.Font = Enum.Font.GothamBlack
+		label.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy)
 		label.TextScaled = true
 		label.TextColor3 = Color3.fromRGB(255, 212, 84)
 		label.Text = text

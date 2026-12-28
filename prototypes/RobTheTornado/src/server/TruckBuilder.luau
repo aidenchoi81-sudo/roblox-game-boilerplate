@@ -43,6 +43,8 @@ local panels: { Blocks.Piece } = {
 	{ Size = Vector3.new(1.4, 3.6, 3.6), At = CFrame.new(4.8, -0.2, 7), Color = tyre, Shape = "Cylinder" },
 }
 
+TruckBuilder.Panels = panels
+
 local seatPlans = {
 	{ Name = "Driver", At = CFrame.new(-1.6, 1.6, -3.6), Muzzle = 1 },
 	{ Name = "Shooter1", At = CFrame.new(-3.2, 4.4, 0), Muzzle = 2 },

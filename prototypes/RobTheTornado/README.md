@@ -28,7 +28,14 @@ Every number is in `src/shared/Config.luau`.
 | `src/client` | Input, truck handling, camera, storm and loot visuals, harpoon, HUD, sound |
 | `tests` | Lune scripts that run the rules and whole simulated runs without Studio |
 
-Build with `rojo build default.project.json -o build/RobTheTornado.rbxl`.
+The map is saved in `assets/Map.rbxm` so it shows before you press Play. `assets/Preview.rbxm` is a still truck and tornado that the server removes on Play. Both come from the builders in `src/server`.
+
+Build with:
+
+```sh
+lune run scripts/Bake .
+rojo build default.project.json -o build/RobTheTornado.rbxl
+```
 
 Tests, from this folder, with [Lune](https://github.com/lune-org/lune) 0.10.4:
 

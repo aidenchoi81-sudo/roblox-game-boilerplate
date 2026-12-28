@@ -39,6 +39,27 @@ camera.CFrame = CFrame.new(0, 20, 40)
 camera.Parent = workspace
 workspace.CurrentCamera = camera
 
+local function copyInto(source, parent)
+	local copy = FakeEngine.New(source.ClassName, source.Name)
+	if source:IsA("BasePart") then
+		copy.CFrame, copy.Size, copy.Color = source.CFrame, source.Size, source.Color
+		copy.Transparency, copy.Material = source.Transparency, source.Material
+		copy.Anchored = source.Anchored
+		if source.ClassName == "Part" then
+			copy.Shape = source.Shape
+		end
+	end
+	copy.Parent = parent
+	for _, child in source:GetChildren() do
+		copyInto(child, copy)
+	end
+end
+for _, name in { "Map", "Preview" } do
+	for _, model in roblox.deserializeModel(fs.readFile(`{projectRoot}/assets/{name}.rbxm`)) do
+		copyInto(model, workspace)
+	end
+end
+
 local function loadFolder(path, name, parent)
 	local folder = FakeEngine.New("Folder", name)
 	folder.Parent = parent
@@ -223,6 +244,13 @@ local eventLog = {}
 service("ReplicatedStorage").Remotes.Effect.OnClientEvent:Connect(function(name)
 	table.insert(eventLog, string.format("%6.1f %s", FakeEngine.Clock - 1000, name))
 end)
+
+assert(not workspace:FindFirstChild("Preview"), "the preview should be gone once the game runs")
+local mapCount = 0
+for _, child in workspace:GetChildren() do
+	mapCount += if child.Name == "Map" then 1 else 0
+end
+assert(mapCount == 1, "there should be exactly one map")
 
 local state = service("ReplicatedStorage").State
 local lootFolder = state.Loot

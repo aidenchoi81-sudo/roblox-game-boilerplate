@@ -15,7 +15,13 @@ PhysicsService:RegisterCollisionGroup("Truck")
 PhysicsService:RegisterCollisionGroup("Characters")
 PhysicsService:CollisionGroupSetCollidable("Truck", "Characters", false)
 
-MapBuilder.Build()
+local preview = workspace:FindFirstChild("Preview")
+if preview then
+	preview:Destroy()
+end
+if not workspace:FindFirstChild("Map") then
+	MapBuilder.Build()
+end
 local truck = TruckBuilder.Build()
 local root = truck.Root
 
