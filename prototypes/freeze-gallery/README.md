@@ -4,7 +4,7 @@ Grey-block test of one question: is it fun to hold still while the guard walks p
 
 ## How to test
 
-1. Open `FreezeGallery.rbxl` in Roblox Studio and press Play. The gallery is built when the game starts.
+1. Open `FreezeGallery.rbxl` in Roblox Studio and press Play (F5). The room you see before that is a preview; players, bots and controls only appear in Play.
 2. Round 1 you are a thief: take a painting (hold E) and carry it to a green exit.
 3. When the guard comes, stand by an empty plinth and press 1 to 4 to freeze. Space steps down. You wobble more the longer you hold.
 4. Round 2 you are the guard: walk up to a statue that wobbles and press E to accuse. You have 3 wrong guesses.
@@ -24,7 +24,7 @@ Every tuning number is in `src/shared/Config.luau`.
 
 ## Working on it
 
-`./check.sh` formats, type-checks and builds `build/FreezeGallery.rbxl`. It needs the tools in the repository's `aftman.toml` and `globalTypes.d.luau`; set `GLOBAL_TYPES` to use a copy elsewhere.
+`./check.sh` formats, type-checks and builds `build/FreezeGallery.rbxl`. It needs Lune, the tools in the repository's `aftman.toml` and `globalTypes.d.luau`; set `GLOBAL_TYPES` to use a copy elsewhere.
 
 With [Lune](https://github.com/lune-org/lune) installed:
 

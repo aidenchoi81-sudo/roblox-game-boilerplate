@@ -148,6 +148,10 @@ local function buildPaintings(folder: Folder): { Types.PaintingState }
 end
 
 function GalleryBuilder.Build(): Types.Gallery
+	local preview = Workspace:FindFirstChild("GalleryPreview")
+	if preview then
+		preview:Destroy()
+	end
 	local folder = Instance.new("Folder")
 	folder.Name = "Gallery"
 	buildRoom(folder)

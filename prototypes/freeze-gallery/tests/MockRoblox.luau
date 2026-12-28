@@ -7,11 +7,19 @@ local Mock = {}
 local Vector3 = roblox.Vector3
 local RealCFrame = roblox.CFrame
 
+local function lookAlong(position, direction)
+	local back = -direction.Unit
+	local right = Vector3.new(0, 1, 0):Cross(back).Unit
+	return RealCFrame.fromMatrix(position, right, back:Cross(right), back)
+end
+
 local CFrame = setmetatable({
-	lookAlong = function(position, direction)
-		return RealCFrame.lookAt(position, position + direction)
+	lookAlong = lookAlong,
+	lookAt = function(from, to)
+		return lookAlong(from, to - from)
 	end,
 }, { __index = RealCFrame })
+Mock.CFrame = CFrame
 
 local clock = 1000
 local queue = {}
