@@ -1,0 +1,45 @@
+{
+  "name": "Freeze Gallery Prototype",
+  "servePort": 34874,
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Server": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "GameSettingsAvatar": "R15",
+        "CharacterUseJumpPower": false,
+        "CharacterJumpHeight": 4,
+        "CameraMaxZoomDistance": 24,
+        "UserEmotesEnabled": false,
+        "NameDisplayDistance": 0,
+        "HealthDisplayDistance": 0
+      },
+      "StarterPlayerScripts": {
+        "Client": { "$path": "src/client" }
+      }
+    },
+    "StarterGui": {
+      "$properties": { "ScreenOrientation": "LandscapeSensor" }
+    },
+    "Players": {
+      "$properties": { "CharacterAutoLoads": false }
+    },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.42, 0.43, 0.5],
+        "OutdoorAmbient": [0.42, 0.43, 0.5],
+        "Brightness": 1,
+        "ClockTime": 0,
+        "GlobalShadows": false
+      }
+    }
+  }
+}
