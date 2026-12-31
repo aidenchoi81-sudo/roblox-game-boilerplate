@@ -145,7 +145,7 @@ local function analog(value: Vector2): (number, number)
 	if magnitude < 0.18 then
 		return 0, 0
 	end
-	local throttle = if value.Y < -0.5 then value.Y else magnitude
+	local throttle = if value.Y < -0.5 then value.Y else math.min(magnitude / 0.65, 1)
 	return throttle, math.clamp(value.X, -1, 1)
 end
 

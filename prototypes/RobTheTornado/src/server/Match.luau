@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config")) :: any
+local Drive = require(Shared:WaitForChild("Drive")) :: any
 local Orbit = require(Shared:WaitForChild("Orbit")) :: any
 local Reel = require(Shared:WaitForChild("Reel")) :: any
 local Storm = require(Shared:WaitForChild("Storm")) :: any
@@ -359,12 +360,14 @@ function Match.Step(self: Match, now: number, dt: number, world: World)
 		isBeginner = isBeginner and rider.IsBeginner
 	end
 
+	local weight = self:CargoWeight()
 	Storm.Step(self.Storm, dt, {
 		Position = world.TruckPosition,
 		Velocity = world.TruckVelocity,
 		IsHunted = self.HasNoticed,
 		HasLine = self:HasLine(),
-		IsBeginner = isBeginner,
+		Weight = weight,
+		TopSpeed = Drive.TopSpeed(weight, false),
 		Elapsed = self.Elapsed,
 	})
 	self:_stepShots(now)

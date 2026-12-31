@@ -168,6 +168,10 @@ local character = FakeEngine.New("Model", "Character")
 character.Parent = workspace
 local humanoid = FakeEngine.New("Humanoid")
 humanoid.Parent = character
+local body = FakeEngine.New("Part", "HumanoidRootPart")
+body.CFrame = CFrame.new(0, 3, 40)
+body.Transparency = 1
+body.Parent = character
 localPlayer.Character = character
 players.LocalPlayer = localPlayer
 
@@ -308,7 +312,7 @@ local function bot()
 	mouseDown = false
 	local seat = humanoid.SeatPart
 	if not seat then
-		if FakeEngine.Clock > 1000.5 then
+		if FakeEngine.Clock > 1001.2 then
 			for _, prompt in truck:GetDescendants() do
 				if prompt.ClassName == "ProximityPrompt" and prompt.ActionText == "Drive" then
 					prompt.Triggered:Fire(localPlayer)
@@ -456,7 +460,15 @@ while FakeEngine.Clock < 1000 + seconds do
 	then
 		service("ReplicatedStorage").Remotes.Test:FireServer("Throw")
 	end
-	if frame == 40 then
+	if frame == 30 then
+		local rail = workspace.Map.Pen.LeftLeaf.Rail
+		assert(math.abs(rail.Position.Z - 48) > 1.5, "the gate should swing open for a player")
+		snapshot("Gate")
+	elseif frame == 75 then
+		local rail = workspace.Map.Pen.LeftLeaf.Rail
+		assert(math.abs(rail.Position.Z - 48) < 0.2, "the gate should close behind a player")
+	end
+	if frame == 60 then
 		snapshot("Yard")
 	end
 	if
@@ -465,6 +477,15 @@ while FakeEngine.Clock < 1000 + seconds do
 		and state:GetAttribute("Charge") > 0.6
 	then
 		snapshot("RaceHome")
+	end
+	local stormGap = (state:GetAttribute("StormPosition") - root.Position) * Vector3.new(1, 0, 1)
+	if
+		phase == "Storm"
+		and marks.RaceHome
+		and stormGap.Magnitude < 62
+		and state:GetAttribute("Charge") >= 1
+	then
+		snapshot("Chase")
 	end
 	if phase == "Thrown" and FakeEngine.Clock - state:GetAttribute("ThrowAt") > 1.7 then
 		snapshot("Thrown")

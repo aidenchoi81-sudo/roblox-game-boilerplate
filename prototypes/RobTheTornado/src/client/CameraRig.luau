@@ -16,6 +16,7 @@ local pitch = -0.2
 local sinceLook = 10
 local shake = 0
 local kick = 0
+local chase = 0
 local isControlling = false
 local watchFrom: Vector3? = nil
 
@@ -86,6 +87,8 @@ function CameraRig.Step(dt: number)
 		sinceLook += dt
 	end
 
+	local isChased = Session.Phase() == "Storm" and Session.Number(Session.State, "Charge") > 0.3
+	chase += ((if isChased then 1 else 0) - chase) * (1 - math.exp(-2.5 * dt))
 	if sinceLook > settings.FollowDelay then
 		if CameraRig.IsAiming() then
 			local offset = StormView.Position - root.Position
@@ -95,7 +98,7 @@ function CameraRig.Step(dt: number)
 		elseif TruckDriver.Speed > 12 or not Session.IsDriver() then
 			local share = 1 - math.exp(-4.2 * dt)
 			yaw = turnToward(yaw, TruckDriver.Yaw, share)
-			pitch += (-0.2 - pitch) * share
+			pitch += (-0.2 - chase * settings.ChasePitch - pitch) * share
 		end
 	end
 
@@ -104,7 +107,7 @@ function CameraRig.Step(dt: number)
 	local frame = CFrame.new(pivot)
 		* CFrame.Angles(0, yaw, 0)
 		* CFrame.Angles(pitch, 0, 0)
-		* CFrame.new(0, settings.Height * 0.3, settings.Distance)
+		* CFrame.new(0, settings.Height * 0.3, settings.Distance + chase * settings.ChaseDistance)
 	if frame.Position.Y < 2.5 then
 		frame += Vector3.new(0, 2.5 - frame.Position.Y, 0)
 	end

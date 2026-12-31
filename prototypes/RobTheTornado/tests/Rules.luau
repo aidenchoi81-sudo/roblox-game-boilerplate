@@ -213,6 +213,32 @@ function tests.ThrowStartsAtTheTruckAndEndsInTheYard()
 	end
 end
 
+function tests.ChasePutsTheRedAreaAtTheBackTires()
+	local game = start({ rider(1, true) })
+	assert(hook(game, rider(1, true), "Cow"))
+	game.Match:Hold(1, true)
+	game:Step(4, function()
+		game:Beside(95)
+	end)
+	assert(game.Match:CargoCount() == 1)
+	local speed = Config.Truck.TopSpeed / (1 + Config.Truck.WeightDrag)
+	local position = game.Match.Storm.Position + Vector3.new(0, 2, 95)
+	local closest, last = math.huge, 0
+	game.World.TruckVelocity = Vector3.new(0, 0, speed)
+	while position.Z < -120 do
+		position += Vector3.new(0, 0, speed * dt)
+		game.World.TruckPosition = position
+		game:Step(dt)
+		last = position.Z - game.Match.Storm.Position.Z - Config.Storm.DangerRadius
+		closest = math.min(closest, last)
+	end
+	assert(game.Match.Phase == "Storm" and game.Match.Lift == 0, "full speed stays safe")
+	assert(last > 7 and last < 18, `red edge is {last} behind the middle of the truck`)
+	game.World.TruckVelocity = Vector3.zero
+	game:Step(4.5)
+	assert(game.Match.Phase == "Thrown" or game.Match.Lift > 0.4, "stopping gets you caught")
+end
+
 local failed = 0
 for name, test in tests do
 	local isFine, message = pcall(test)

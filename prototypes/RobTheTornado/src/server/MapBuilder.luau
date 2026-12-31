@@ -44,6 +44,71 @@ local function sign(parent: Instance, text: string, at: CFrame)
 	end
 end
 
+local wood = Color3.fromRGB(150, 104, 62)
+local darkWood = Color3.fromRGB(112, 76, 46)
+
+local function plank(parent: Instance, name: string, size: Vector3, at: CFrame, color: Color3): BasePart
+	local part = Blocks.Part({ Size = size, At = at, Color = color, Material = Enum.Material.WoodPlanks })
+	part.Name = name
+	part.Parent = parent
+	return part
+end
+
+local function fenceRun(parent: Instance, from: Vector3, to: Vector3)
+	local length = (to - from).Magnitude
+	local middle = from:Lerp(to, 0.5)
+	local isAlongX = math.abs(to.X - from.X) > math.abs(to.Z - from.Z)
+	local function sized(height: number, thickness: number): Vector3
+		return if isAlongX
+			then Vector3.new(length, height, thickness)
+			else Vector3.new(thickness, height, length)
+	end
+	for _, height in { 1.5, 3.3, 5.1 } do
+		plank(parent, "Rail", sized(0.9, 0.5), CFrame.new(middle + Vector3.new(0, height, 0)), wood)
+	end
+	local spans = math.max(math.round(length / 9), 1)
+	for index = 0, spans do
+		local at = from:Lerp(to, index / spans)
+		plank(parent, "Post", Vector3.new(1.2, 6.6, 1.2), CFrame.new(at + Vector3.new(0, 3.3, 0)), darkWood)
+	end
+	local wall = solid(parent, "FenceWall", sized(7, 1), CFrame.new(middle + Vector3.new(0, 3.5, 0)), wood)
+	wall.Transparency = 1
+end
+
+local function buildPen(parent: Instance)
+	local pen = Config.Map.Pen
+	local folder = Instance.new("Folder")
+	folder.Name = "Pen"
+	folder.Parent = parent
+	local half, gate = pen.HalfWidth, pen.GateWidth / 2 + 0.1
+	fenceRun(folder, Vector3.new(-half, 0, pen.Front), Vector3.new(-gate, 0, pen.Front))
+	fenceRun(folder, Vector3.new(gate, 0, pen.Front), Vector3.new(half, 0, pen.Front))
+	fenceRun(folder, Vector3.new(-half, 0, pen.Back), Vector3.new(half, 0, pen.Back))
+	fenceRun(folder, Vector3.new(-half, 0, pen.Front), Vector3.new(-half, 0, pen.Back))
+	fenceRun(folder, Vector3.new(half, 0, pen.Front), Vector3.new(half, 0, pen.Back))
+
+	for _, side in { -1, 1 } do
+		local at = CFrame.new(side * gate, 5.5, pen.Front)
+		plank(folder, "GatePost", Vector3.new(1.6, 11, 1.6), at, darkWood)
+	end
+	local beam = Vector3.new(gate * 2 + 4, 1.2, 1.4)
+	plank(folder, "GateBeam", beam, CFrame.new(0, 11, pen.Front), darkWood)
+
+	local leafWidth = pen.GateWidth / 2 - 0.1
+	for _, side in { -1, 1 } do
+		local leaf = Instance.new("Folder")
+		leaf.Name = if side < 0 then "LeftLeaf" else "RightLeaf"
+		leaf.Parent = folder
+		local x = side * (leafWidth / 2 + 0.1)
+		for _, height in { 1.5, 3.3, 5.1 } do
+			local at = CFrame.new(x, height, pen.Front)
+			plank(leaf, "Rail", Vector3.new(leafWidth, 0.8, 0.4), at, wood)
+		end
+		local brace = CFrame.new(x, 3.3, pen.Front) * CFrame.Angles(0, 0, side * math.atan2(3.6, leafWidth))
+		plank(leaf, "Brace", Vector3.new(math.sqrt(leafWidth ^ 2 + 3.6 ^ 2), 0.6, 0.35), brace, darkWood)
+	end
+end
+
 function MapBuilder.Build(): Folder
 	local map = Config.Map
 	local folder = Instance.new("Folder")
@@ -96,6 +161,7 @@ function MapBuilder.Build(): Folder
 	local display = Blocks.Part({ Size = pad, At = CFrame.new(padAt), Color = Color3.fromRGB(206, 196, 160) })
 	display.Name = "Display"
 	display.Parent = folder
+	buildPen(folder)
 
 	for _, side in { -1, 1 } do
 		local at = CFrame.new(side * 24, 11, -34)
