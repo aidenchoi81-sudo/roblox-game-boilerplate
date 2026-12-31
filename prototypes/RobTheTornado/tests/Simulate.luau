@@ -27,6 +27,7 @@ local function run(plan, seed, options)
 	local closest = math.huge
 	local homeStart, reelHold = nil, true
 	local reachedStormAt
+	local gaps = {}
 	while now < 1000 + 260 do
 		now += dt
 		local cargo = match:CargoCount()
@@ -68,6 +69,12 @@ local function run(plan, seed, options)
 			elseif drive.Speed > 2 then
 				input.Throttle = -0.4
 			end
+			if homeStart and now - homeStart > 6 and now - homeStart < 6 + (options.Lapse or 0) then
+				input.Throttle = 0
+			end
+			if homeStart and match.Storm.Charge > 0.99 then
+				table.insert(gaps, offset.Magnitude - Config.Storm.DangerRadius - Config.Truck.Size.Z / 2)
+			end
 			if line then
 				local tug = Reel.IsTugging(now - line.HookedAt)
 				if line.Reel.Tension > (options.Care or 0.75) then
@@ -101,7 +108,9 @@ local function run(plan, seed, options)
 			if event.Name == "Landed" then
 				table.remove(wanted, 1)
 			elseif event.Name == "Banked" or event.Name == "Thrown" or event.Name == "Faded" then
+				table.sort(gaps)
 				return {
+					Gap = gaps[math.max(#gaps // 2, 1)] or 0,
 					Outcome = event.Name,
 					Time = match.Elapsed,
 					Arrive = (reachedStormAt or 1000) - 1001,
@@ -113,7 +122,15 @@ local function run(plan, seed, options)
 			end
 		end
 	end
-	return { Outcome = "Timeout", Time = 999, Arrive = 0, Home = 0, Closest = closest, Events = events }
+	return {
+		Outcome = "Timeout",
+		Time = 999,
+		Arrive = 0,
+		Home = 0,
+		Closest = closest,
+		Gap = 0,
+		Events = events,
+	}
 end
 
 local plans = {
@@ -129,7 +146,6 @@ local plans = {
 	{ "Shed", "Safe", "Safe", "Cow", "Cow", "Cow" },
 	{ "Shed", "Shed", "Safe", "Safe", "Safe", "Cow" },
 }
-
 if process.args[2] == "trace" then
 	local result = run({ "Safe", "Cow" }, 977, {})
 	for _, event in result.Events do
@@ -139,22 +155,24 @@ if process.args[2] == "trace" then
 end
 
 local seeds = 25
+local lapse = tonumber(process.args[2]) or 0
+print(`driver lets go of the gas for {lapse}s on the way home`)
 for _, isBeginner in { false, true } do
 	print(if isBeginner then "BEGINNER RUN" else "NORMAL RUN")
 	for _, plan in plans do
 		local tally = { Banked = 0, Thrown = 0, Faded = 0, Timeout = 0 }
-		local time, home, closest, arrive = 0, 0, 0, 0
+		local time, home, gap, arrive = 0, 0, 0, 0
 		for seed = 1, seeds do
-			local result = run(plan, seed * 977, { IsBeginner = isBeginner })
+			local result = run(plan, seed * 977, { IsBeginner = isBeginner, Lapse = lapse })
 			tally[result.Outcome] += 1
 			time += result.Time / seeds
 			home += result.Home / seeds
 			arrive += result.Arrive / seeds
-			closest += math.min(result.Closest, 999) / seeds
+			gap += result.Gap / seeds
 		end
 		print(
 			string.format(
-				"%-32s bank %3d%% throw %3d%% fade %3d%% | arrive %4.1fs run %5.1fs home %4.1fs closest %4.0f",
+				"%-32s bank %3d%% throw %3d%% fade %3d%% | arrive %4.1fs run %5.1fs home %4.1fs red edge %3.0f behind bumper",
 				table.concat(plan, "+"),
 				tally.Banked / seeds * 100,
 				tally.Thrown / seeds * 100,
@@ -162,7 +180,7 @@ for _, isBeginner in { false, true } do
 				arrive,
 				time,
 				home,
-				closest
+				gap
 			)
 		)
 	end

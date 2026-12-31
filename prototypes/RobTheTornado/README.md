@@ -7,7 +7,8 @@ It is self-contained and does not use the boilerplate's services or packages.
 
 1. Open `RobTheTornado.rbxl` in Roblox Studio and press Play (F5). Walk to the orange truck and press E to drive.
 2. Drive to the tornado (WASD), stop outside the red circle, and click loot when the gold ring is on it. Hold click to reel, let go when the bar turns red.
-3. Drive back to the green yard with as much as you dare. The storm chases you once you have loot.
+3. Drive back to the green yard with as much as you dare. Once you have loot the storm chases with its red area at your back tires, so keep the gas down.
+   Banked loot goes in the fenced pen behind the yard; get out and walk up to the gate to go in.
 4. For touch, use Test > Device and pick a phone. For co-op, use Test > Clients and Servers with 2 to 4 players. One drives, the rest press F to ride and shoot.
 5. The box at the top right counts runs, trips home, throws, time played and storms you chose to go out for again. The server output prints the same line when a run ends or a player leaves.
 
@@ -41,6 +42,7 @@ Tests, from this folder, with [Lune](https://github.com/lune-org/lune) 0.10.4:
 
 ```sh
 lune run tests/Rules .
+lune run tests/MapFile .
 lune run tests/Simulate .
 lune run tests/Play . Touch 180 3
 ```

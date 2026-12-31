@@ -254,7 +254,11 @@ local function promptText(line: Instance?): (string, Color3)
 	end
 	local isDriver = Session.IsDriver()
 	if cargo > 0 and Session.Number(state, "Charge") > 0.3 then
-		return `IT'S {math.floor(StormView.Distance / 10) * 10} BEHIND YOU! GET TO THE YARD!`, red
+		local behind = StormView.Distance - Config.Storm.DangerRadius - Config.Truck.Size.Z / 2
+		return if behind > 25
+			then "IT'S CATCHING UP! GET TO THE YARD!"
+			else "RIGHT BEHIND YOU! DON'T SLOW DOWN!",
+			red
 	elseif StormView.Distance > 190 then
 		if cargo > 0 then
 			return "GET IT HOME TO THE YARD", green

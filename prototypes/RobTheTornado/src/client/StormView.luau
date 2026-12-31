@@ -67,6 +67,12 @@ function StormView.Step(dt: number)
 	if typeof(target) ~= "Vector3" then
 		return
 	end
+	local velocity = Session.State:GetAttribute("StormVelocity")
+	if phase == "Storm" and typeof(velocity) == "Vector3" then
+		local age = math.clamp(Session.Now() - Session.Number(Session.State, "StormAt"), 0, 0.25)
+		target += velocity * age
+		StormView.Position += velocity * dt
+	end
 	if not hasPosition or (target - StormView.Position).Magnitude > 90 then
 		StormView.Position = target
 		hasPosition = true

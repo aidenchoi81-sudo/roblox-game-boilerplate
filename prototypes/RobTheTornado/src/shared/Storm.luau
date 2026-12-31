@@ -5,6 +5,7 @@ local Config = require(script.Parent.Config)
 export type State = {
 	Position: Vector3,
 	Heading: Vector3,
+	Velocity: Vector3,
 	Charge: number,
 	PathAngle: number,
 	PathDirection: number,
@@ -15,7 +16,8 @@ export type Target = {
 	Velocity: Vector3,
 	IsHunted: boolean,
 	HasLine: boolean,
-	IsBeginner: boolean,
+	Weight: number,
+	TopSpeed: number,
 	Elapsed: number,
 }
 
@@ -35,13 +37,14 @@ function Storm.New(pathAngle: number, pathDirection: number): State
 	return {
 		Position = pathPoint(pathAngle),
 		Heading = Vector3.new(0, 0, 1),
+		Velocity = Vector3.zero,
 		Charge = 0,
 		PathAngle = pathAngle,
 		PathDirection = pathDirection,
 	}
 end
 
-function Storm.Step(state: State, dt: number, target: Target)
+local function move(state: State, dt: number, target: Target)
 	local settings = Config.Storm
 	local rage = math.max(target.Elapsed - Config.Round.RageAt, 0) * Config.Round.RageGain
 	if not target.IsHunted and rage <= 0 then
@@ -75,8 +78,11 @@ function Storm.Step(state: State, dt: number, target: Target)
 		end
 	end
 
-	local chargeSpeed = settings.ChargeSpeed * (if target.IsBeginner then settings.BeginnerCharge else 1)
-	local speed = settings.NearSpeed + (chargeSpeed - settings.NearSpeed) * state.Charge + rage
+	local gap = settings.ChaseGap - settings.ChaseGapPerWeight * target.Weight
+	local closing =
+		math.clamp((distance - gap) * settings.ChaseEase, -settings.SlowDown, settings.CatchUpSpeed)
+	local chaseSpeed = target.TopSpeed + closing
+	local speed = settings.NearSpeed + (chaseSpeed - settings.NearSpeed) * state.Charge + rage
 	state.Position += state.Heading * math.min(speed * dt, distance)
 
 	local fromYard = flat(state.Position)
@@ -84,6 +90,12 @@ function Storm.Step(state: State, dt: number, target: Target)
 		local outward = if fromYard.Magnitude > 0.1 then fromYard.Unit else Vector3.new(0, 0, -1)
 		state.Position = outward * settings.KeepOut
 	end
+end
+
+function Storm.Step(state: State, dt: number, target: Target)
+	local before = state.Position
+	move(state, dt, target)
+	state.Velocity = (state.Position - before) / math.max(dt, 0.001)
 end
 
 return Storm
